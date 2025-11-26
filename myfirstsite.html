@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Profile Card</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phosphor Icons for nice SVG icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        /* Smooth transition for theme switching */
+        body {
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex items-center justify-center p-4 transition-colors duration-300" id="mainBody">
+
+    <!-- Theme Toggle Button (Top Right) -->
+    <button onclick="toggleTheme()" class="absolute top-4 right-4 p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors" aria-label="Toggle Dark Mode">
+        <i class="ph ph-moon text-2xl" id="themeIcon"></i>
+    </button>
+
+    <!-- Main Card -->
+    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl w-full max-w-sm overflow-hidden transition-colors duration-300">
+        
+        <!-- Header / Banner Area -->
+        <div class="h-32 bg-gradient-to-r from-blue-500 to-purple-600 relative">
+            <!-- Profile Image (Inline SVG for reliability) -->
+            <div class="absolute -bottom-12 left-1/2 transform -translate-x-1/2">
+                <div class="w-24 h-24 rounded-full border-4 border-white dark:border-slate-800 bg-white flex items-center justify-center overflow-hidden shadow-md">
+                    <svg viewBox="0 0 24 24" class="w-20 h-20 text-slate-300" fill="currentColor">
+                        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="pt-16 pb-8 px-6 text-center">
+            <h1 class="text-2xl font-bold text-slate-900 dark:text-white mb-1">Alex Developer</h1>
+            <p class="text-slate-500 dark:text-slate-400 text-sm font-medium mb-6">Frontend Engineer & UI Designer</p>
+
+            <!-- Bio -->
+            <p class="text-slate-600 dark:text-slate-300 mb-6 text-sm leading-relaxed">
+                Building accessible web experiences and loving every pixel. Open to freelance opportunities and coffee chats.
+            </p>
+
+            <!-- Action Buttons -->
+            <div class="space-y-3">
+                <a href="#" class="block w-full py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium transition-colors card-hover">
+                    Check my Portfolio
+                </a>
+                <button onclick="copyEmail()" class="w-full py-2.5 rounded-lg border border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium transition-colors flex items-center justify-center gap-2 group">
+                    <i class="ph ph-envelope-simple text-lg"></i>
+                    <span id="emailText">Copy Email</span>
+                </button>
+            </div>
+
+            <!-- Social Icons -->
+            <div class="mt-8 flex justify-center gap-6">
+                <a href="#" class="text-slate-400 hover:text-blue-500 transition-colors text-2xl"><i class="ph ph-twitter-logo"></i></a>
+                <a href="#" class="text-slate-400 hover:text-gray-900 dark:hover:text-white transition-colors text-2xl"><i class="ph ph-github-logo"></i></a>
+                <a href="#" class="text-slate-400 hover:text-blue-600 transition-colors text-2xl"><i class="ph ph-linkedin-logo"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast (Hidden by default) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-slate-900 text-white px-4 py-2 rounded-lg shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 text-sm">
+        Email copied to clipboard!
+    </div>
+
+    <script>
+        // --- Dark Mode Logic ---
+        let isDark = false;
+        const body = document.getElementById('mainBody');
+        const themeIcon = document.getElementById('themeIcon');
+
+        function toggleTheme() {
+            isDark = !isDark;
+            if (isDark) {
+                body.classList.add('dark', 'bg-slate-900');
+                body.classList.remove('bg-slate-100');
+                themeIcon.classList.replace('ph-moon', 'ph-sun');
+            } else {
+                body.classList.remove('dark', 'bg-slate-900');
+                body.classList.add('bg-slate-100');
+                themeIcon.classList.replace('ph-sun', 'ph-moon');
+            }
+        }
+
+        // --- Copy to Clipboard Logic ---
+        function copyEmail() {
+            const email = "alex@example.com";
+            
+            // Modern clipboard API
+            // Note: navigator.clipboard might fail in some iframe contexts without permissions, 
+            // so we use a fallback or try/catch.
+            try {
+                // Create temporary element to copy from (robust method)
+                const textArea = document.createElement("textarea");
+                textArea.value = email;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                
+                showToast();
+            } catch (err) {
+                console.error('Failed to copy', err);
+            }
+        }
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            const emailBtnText = document.getElementById('emailText');
+            
+            // Show toast
+            toast.classList.remove('opacity-0');
+            
+            // Change button text temporarily
+            const originalText = emailBtnText.innerText;
+            emailBtnText.innerText = "Copied!";
+            
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+                emailBtnText.innerText = originalText;
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
